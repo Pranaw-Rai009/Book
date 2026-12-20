@@ -1,0 +1,5 @@
+include:
+  - docker/user-db.yml
+  - docker/mongo-db.yml
+  - docker/redis.yml
+  - docker/booking-db.yml

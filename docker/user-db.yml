@@ -1,0 +1,14 @@
+services :
+  user-db :
+    image: postgres:19-trixie
+    environment: 
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: postgresdev
+      POSTGRES_DB: user_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - user_db_data:/var/lib/postgresql
+volumes:
+  user_db_data:
+
