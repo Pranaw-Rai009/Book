@@ -1,3 +1,4 @@
+import { isPostalCode } from "class-validator";
 import { DatabaseService } from "../database/database.service.js";
 
 export interface NewUser {
