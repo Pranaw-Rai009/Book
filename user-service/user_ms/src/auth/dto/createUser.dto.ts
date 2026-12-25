@@ -38,7 +38,7 @@ export class CreateUserDto {
     @IsNotEmpty()
     @MinLength(8)
     @MaxLength(12)
-    passwordHash: string;
+    password: string;
 
     @IsNotEmpty()
     @IsEnum(UserRole)

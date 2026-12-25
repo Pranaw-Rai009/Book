@@ -1,16 +1,19 @@
 import { Injectable } from "@nestjs/common";
-import { AuthRepository } from "../auth.respository.js";
-import { CreateUserDto } from "../dto/createUser.dto.js";
+import { AuthRepository, NewUser } from "../auth.respository.js";
+import { hashPassword } from '../../common/utils/passwordHash.util.js'
+
 
 export interface CreateUserMethod {
-    execute(data: any): Promise<any>;
+    execute(data: NewUser): Promise<unknown>;
 }
 
 @Injectable()
 export class CreateUserService implements CreateUserMethod {
     constructor(private readonly authRepository: AuthRepository) {}
 
-    async execute(data: any): Promise<any> {
+    async execute(data: NewUser): Promise<unknown> {
+        const hashedPassword = await hashPassword(data.password);
+        data.password = hashedPassword;
         const newUser = await this.authRepository.insertUser(data);
         return newUser;
     }

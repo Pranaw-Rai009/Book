@@ -1,9 +1,12 @@
-// import { Module } from '@nestjs/common';
-// import { AuthController } from './auth.controller';
-// import { AuthService } from './auth.service';
+import { Module } from '@nestjs/common';
+import { DatabaseModule } from '../database/database.module.js';
+import { AuthController } from './auth.controller.js';
+import { CreateUserService } from './services/create-user.service.js';
+import { AuthRepository } from './auth.respository.js';
 
-// @Module({
-//   controllers: [AuthController],
-//   providers: [AuthService],
-// })
-// export class AuthModule {}
+@Module({
+    imports: [DatabaseModule],
+    controllers: [AuthController],
+    providers: [CreateUserService, AuthRepository]
+})
+export class AuthModule {}
