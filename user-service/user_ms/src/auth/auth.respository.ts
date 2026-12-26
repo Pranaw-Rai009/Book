@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { DatabaseService } from "../database/database.service.js";
 
 export interface NewUser {
@@ -9,12 +9,17 @@ export interface NewUser {
     password: string;
 }
 
+export interface UserQuery {
+    insertUser(data: NewUser): Promise<unknown>;
+    existByEmail(email: string): Promise<boolean>;
+}
+
 @Injectable()
-export class AuthRepository {
+export class AuthRepository implements UserQuery {
     constructor(private readonly db: DatabaseService) {}
 
     async insertUser(data: NewUser): Promise<unknown> {
-        const result = await this.db.query(
+            const result = await this.db.query(
             `INSERT INTO users (first_name, last_name, email, number, password_hash)
             VALUES ($1, $2, $3, $4, $5)
             RETURNING
@@ -30,5 +35,13 @@ export class AuthRepository {
                 [data.firstName, data.lastName, data.email, data.number, data.password]
         );
         return result.rows[0];
+    }
+
+    async existByEmail(email: string): Promise<boolean> {
+        const result = await this.db.query(
+            `SELECT * FROM users WHERE email=$1`,
+            [email]
+        )
+        return result.rows.length > 0;
     }
 }

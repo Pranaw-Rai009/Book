@@ -1,15 +1,4 @@
-import {IsEmail, IsString, IsNumber, IsOptional, IsNotEmpty, IsDate, MinLength, MaxLength, IsEnum} from 'class-validator'
-
-export enum UserRole {
-    // ADMIN = 'admin',
-    CLIENT = 'client',
-    ORGANIZER = 'organizer'
-}
-
-// export enum UserStatus {
-//     ENABLED = 'enabled',
-//     DISABLED = 'disabled'
-// } 
+import {IsEmail, IsString, IsNumber, IsOptional, IsNotEmpty, IsDate, MinLength, MaxLength, IsEnum, IsPhoneNumber, Max} from 'class-validator'
 
 export class CreateUserDto {
     @IsNotEmpty()
@@ -28,19 +17,14 @@ export class CreateUserDto {
 
     @IsNotEmpty()
     @IsEmail()
+    @MaxLength(255)
     email: string;
 
     @IsNotEmpty()
-    @IsNumber()
+    @IsPhoneNumber('NP')
     number: string;
 
     @IsString()
     @IsNotEmpty()
-    @MinLength(8)
-    @MaxLength(12)
     password: string;
-
-    @IsNotEmpty()
-    @IsEnum(UserRole)
-    role: UserRole;
 }

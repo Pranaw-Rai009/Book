@@ -11,6 +11,6 @@ export class AuthController {
     @Post('/user/create')
     async createUserController(@Body() dto: CreateUserDto) {
         const newUserData = await this.createUserService.execute(dto);
-        return newUserData;
+        return {message: "New User Created", newUserData};
     }
 }
