@@ -1,4 +1,4 @@
-import { isPostalCode } from "class-validator";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { DatabaseService } from "../database/database.service.js";
 
 export interface NewUser {
@@ -6,29 +6,55 @@ export interface NewUser {
     lastName: string;
     email: string;
     number: string;
-    passwordHash: string;
+    password: string;
 }
 
-export class UserRepository {
+export interface InsertedUser {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    number: string;
+    role: string;
+    status: string;
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export interface UserQuery {
+    insertUser(data: NewUser): Promise<InsertedUser>;
+    existByEmail(email: string): Promise<boolean>;
+    
+}
+
+@Injectable()
+export class UserRepository implements UserQuery {
     constructor(private readonly db: DatabaseService) {}
 
-    async insertUser(data: NewUser): Promise<unknown> {
-        const result = await this.db.query(
+    async insertUser(data: NewUser): Promise<InsertedUser> {
+            const result = await this.db.query(
             `INSERT INTO users (first_name, last_name, email, number, password_hash)
-             VALUES ($1, $2, $3, $4, $5)
-             RETURNING 
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING
                 id,
-                first_name as firstName,
-                lastName as lastName,
+                first_name AS "firstName",
+                last_name AS "lastName",
                 email,
                 number,
                 role,
                 status,
-                created_at as createdAt,
-                updated_at as updatedAt`,
-                [data.firstName, data.lastName, data.email, data.number, data.passwordHash]
-            );
+                created_at AS "createdAt",
+                updated_at AS "updatedAT"`,
+                [data.firstName, data.lastName, data.email, data.number, data.password]
+        );
+        return result.rows[0] as InsertedUser;
+    }
 
-        return result.rows[0];
+    async existByEmail(email: string): Promise<boolean> {
+        const result = await this.db.query(
+            `SELECT * FROM users WHERE email=$1`,
+            [email]
+        )
+        return result.rows.length > 0;
     }
 }
