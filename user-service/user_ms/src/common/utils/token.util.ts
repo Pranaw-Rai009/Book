@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 const config = new ConfigService();
 type Expiry = SignOptions['expiresIn'];
 
-export async function generateAccessToken(user: {id: string, email: string, role: string}): string {
+export function generateAccessToken(user: {id: string, email: string, role: string}): string {
     return jwt.sign (
     {
         id: user.id,
@@ -13,7 +13,7 @@ export async function generateAccessToken(user: {id: string, email: string, role
     },
     config.getOrThrow<string>("ACCESS_TOKEN_SECRET"),
     {
-        expiresIn: config.getOrThrow<string>("ACCESS_TOKEN_EXPIRY")
+        expiresIn: config.getOrThrow<SignOptions['expiresIn']>("ACCESS_TOKEN_EXPIRY")
     }
 )
 }
@@ -25,7 +25,7 @@ export function generateRefreshToken(user: {id: string}): string {
     },
     config.getOrThrow<string>("REFRESH_TOKEN_SECRET"),
     {
-        expiresIn: config.getOrThrow<string>("REFRESH_TOKEN_EXPIRY")
+        expiresIn: config.getOrThrow<SignOptions['expiresIn']>("REFRESH_TOKEN_EXPIRY")
     }
 )
 }
