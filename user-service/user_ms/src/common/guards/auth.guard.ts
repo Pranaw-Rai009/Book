@@ -20,7 +20,7 @@ export class AuthGuard implements CanActivate{
     return true;
   }
 
-  private extractToken(authHead: string | undefined): string | undefined {
+  private extractToken(authHead: string | undefined): string {
     if(!authHead) throw new BadRequestException("Access Token is missing");
     const [type, token] = authHead.split(" ");
     if(type !== 'Bearer' || !token) {
