@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { DatabaseService } from "../database/database.service.js";
-import { Result } from "pg";
+import { Jwt, JwtPayload } from "jsonwebtoken";
 
 export interface NewUser {
     firstName: string;
@@ -36,6 +36,12 @@ export interface UserAuthByEmail {
     number: string;
     role: string;
     passwordHash: string;
+}
+
+export interface UserAuthById {
+    id: string;
+    email: string;
+    role: string;
 }
 
 @Injectable()
@@ -83,5 +89,15 @@ export class UserRepository implements UserQuery {
              [email]
         );
         return result.rows[0] ?? null; // return the array unless its null or undefined
+    }
+
+    async authByIdForTokenGeneration(id: string | JwtPayload): Promise<UserAuthById | null> {
+        const result = await this.db.query<UserAuthById>(
+            `SELECT id, email, role 
+                    FROM users
+                    WHERE id = $1`,
+                    [id]
+        );
+        return result.rows[0] ?? null;
     }
 }

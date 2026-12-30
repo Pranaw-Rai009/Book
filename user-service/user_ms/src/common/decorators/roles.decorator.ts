@@ -1,3 +1,6 @@
-import { Reflector } from '@nestjs/core';
+import { SetMetadata } from "@nestjs/common";
 
-export const Roles = Reflector.createDecorator<string[]>();
+export const ROLES_KEY = 'roles';
+export function Roles(...list: string[]) {
+    return SetMetadata(ROLES_KEY, list)
+}

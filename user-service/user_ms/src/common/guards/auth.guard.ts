@@ -5,14 +5,21 @@ import jwt, { Jwt, JwtPayload } from 'jsonwebtoken';
 import { ConfigService } from '@nestjs/config';
 import { StringValue } from 'ms';
 
+export interface AuthUser {
+  id: string;
+  email: string;
+  role: string;
+}
+
+
 export interface AuthenticatedRequest extends Request {
-  user: string | JwtPayload;
+  user: AuthUser;
 }
 
 const config = new ConfigService();
 @Injectable()
 export class AuthGuard implements CanActivate{
-  canActivate(context: ExecutionContext): boolean | Promise<boolean> | Observable<boolean> {
+  canActivate(context: ExecutionContext): boolean {
     const request: AuthenticatedRequest = context.switchToHttp().getRequest();
     const accessToken = this.extractToken(request.headers.authorization);
     const payload = this.verifyToken(accessToken);
@@ -26,15 +33,14 @@ export class AuthGuard implements CanActivate{
     if(type !== 'Bearer' || !token) {
       throw new UnauthorizedException("Invalid Authorization Header!");
     }
-    // const token = authHead?.split(" ")[1];
     return token;
   }
 
-  private verifyToken(token: string | undefined): string | JwtPayload {
-    if (!token) throw new BadRequestException("Access Token is missing");
+  private verifyToken(token: string): AuthUser {
+    if (!token) throw new UnauthorizedException("Access Token is missing");
 
     try {
-      return jwt.verify(token, config.getOrThrow<StringValue>("ACCESS_TOKEN_SECRET"));
+      return jwt.verify(token, config.getOrThrow<StringValue>("ACCESS_TOKEN_SECRET")) as AuthUser;
     } catch(err) {
       console.log(err);
       throw new UnauthorizedException("Access Denied | NOT AUTHORIZED!");
