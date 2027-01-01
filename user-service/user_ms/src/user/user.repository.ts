@@ -44,6 +44,13 @@ export interface UserAuthById {
     role: string;
 }
 
+export interface AuthUserByIdForPasswordUpdate {
+    id: string;
+    passwordHash: string;
+    role: string;
+    status: string;
+}
+
 @Injectable()
 export class UserRepository implements UserQuery {
     constructor(private readonly db: DatabaseService) {}
@@ -100,4 +107,25 @@ export class UserRepository implements UserQuery {
         );
         return result.rows[0] ?? null;
     }
+
+    async authByIdForPasswordUpdate(userId: string): Promise<AuthUserByIdForPasswordUpdate | null> {
+        const result = await this.db.query<AuthUserByIdForPasswordUpdate>(
+            `SELECT id,
+                    password_hash as "passwordHash",
+                    role,
+                    status
+                    FROM users
+                    WHERE id = $1`,
+                    [userId]
+        );
+        return result.rows[0] ?? null;
+    }
+
+    async updatePasswordById(userId: string, hashedPassword: string): Promise<Boolean> {
+        const result = await this.db.query(
+            `UPDATE users SET password_hash = $1 WHERE id = $2`,
+            [hashedPassword, userId]
+        );
+        return result.rows.length > 0;
+    } 
 }

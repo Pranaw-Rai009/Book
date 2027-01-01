@@ -1,5 +1,4 @@
 import { BadRequestException, CanActivate, ExecutionContext, flatten, Injectable, UnauthorizedException } from '@nestjs/common';
-import { Observable } from 'rxjs';
 import { Request } from 'express';
 import jwt, { Jwt, JwtPayload } from 'jsonwebtoken';
 import { ConfigService } from '@nestjs/config';
